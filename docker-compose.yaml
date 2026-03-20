@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: taskmanager-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db   # data persists across restarts
+
+  backend:
+    build: ./backend
+    container_name: taskmanager-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - JWT_SECRET=your_super_secret_key_change_this
+    depends_on:
+      - mongo
+
+volumes:
+  mongo_data:
